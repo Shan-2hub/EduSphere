@@ -1,0 +1,248 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  LEARNER
+  INSTRUCTOR
+  AUTHOR
+  ASSESSOR
+  ADMIN
+}
+
+enum CourseStatus {
+  DRAFT
+  REVIEW
+  PUBLISHED
+  ARCHIVED
+}
+
+enum EnrollmentStatus {
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+enum AttemptStatus {
+  IN_PROGRESS
+  SUBMITTED
+  GRADED
+}
+
+enum SubmissionStatus {
+  SUBMITTED
+  GRADED
+  RETURNED
+}
+
+enum CertificateStatus {
+  ISSUED
+  REVOKED
+}
+model User {
+  id String @id @default(cuid())
+  name String
+  email String @unique
+  passwordHash String
+  role Role @default(LEARNER)
+  active Boolean @default(true)
+  createdAt DateTime @default(now())
+  courses Course[] @relation("CourseAuthor")
+  enrollments Enrollment[]
+  attempts Attempt[]
+  submissions Submission[]
+  notifications Notification[]
+  certificates Certificate[]
+  refreshTokens RefreshToken[]
+}
+model RefreshToken {
+  id String @id @default(cuid())
+  tokenHash String @unique
+  userId String
+  user User @relation(fields:[userId], references:[id], onDelete:Cascade)
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime @default(now())
+  @@index([userId, revokedAt])
+}
+model Course {
+  id String @id @default(cuid())
+  title String
+  description String
+  category String
+  status CourseStatus @default(DRAFT)
+  authorId String
+  author User @relation("CourseAuthor", fields:[authorId], references:[id])
+  topics Topic[]
+  enrollments Enrollment[]
+  assessments Assessment[]
+  assignments Assignment[]
+  certificates Certificate[]
+  prerequisites CoursePrerequisite[] @relation("CoursePrereq")
+  requiredFor CoursePrerequisite[] @relation("CourseDependent")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([status, category])
+}
+model CoursePrerequisite {
+  id String @id @default(cuid())
+  courseId String
+  prerequisiteId String
+  course Course @relation("CourseDependent", fields:[courseId], references:[id], onDelete:Cascade)
+  prerequisite Course @relation("CoursePrereq", fields:[prerequisiteId], references:[id], onDelete:Cascade)
+  @@unique([courseId, prerequisiteId])
+}
+model Topic {
+  id String @id @default(cuid())
+  title String
+  position Int
+  courseId String
+  course Course @relation(fields:[courseId], references:[id], onDelete:Cascade)
+  lessons Lesson[]
+  @@unique([courseId, position])
+}
+model Lesson {
+  id String @id @default(cuid())
+  title String
+  content String
+  videoUrl String?
+  fileUrl String?
+  position Int
+  durationMinutes Int @default(0)
+  topicId String
+  topic Topic @relation(fields:[topicId], references:[id], onDelete:Cascade)
+  progress LessonProgress[]
+  @@unique([topicId, position])
+}
+model Enrollment {
+  id String @id @default(cuid())
+  userId String
+  courseId String
+  status EnrollmentStatus @default(ACTIVE)
+  enrolledAt DateTime @default(now())
+  completedAt DateTime?
+  user User @relation(fields:[userId], references:[id], onDelete:Cascade)
+  course Course @relation(fields:[courseId], references:[id], onDelete:Cascade)
+  progress LessonProgress[]
+  @@unique([userId, courseId])
+}
+model LessonProgress {
+  id String @id @default(cuid())
+  enrollmentId String
+  lessonId String
+  completed Boolean @default(false)
+  completedAt DateTime?
+  enrollment Enrollment @relation(fields:[enrollmentId], references:[id], onDelete:Cascade)
+  lesson Lesson @relation(fields:[lessonId], references:[id], onDelete:Cascade)
+  @@unique([enrollmentId, lessonId])
+}
+model Assessment {
+  id String @id @default(cuid())
+  title String
+  description String
+  version Int @default(1)
+  maxAttempts Int @default(3)
+  passMark Int @default(60)
+  dueAt DateTime?
+  courseId String
+  course Course @relation(fields:[courseId], references:[id], onDelete:Cascade)
+  questions Question[]
+  attempts Attempt[]
+}
+model Question {
+  id String @id @default(cuid())
+  prompt String
+  options Json
+  correctAnswer String
+  points Int @default(1)
+  assessmentId String
+  assessment Assessment @relation(fields:[assessmentId], references:[id], onDelete:Cascade)
+}
+model Attempt {
+  id String @id @default(cuid())
+  userId String
+  assessmentId String
+  status AttemptStatus @default(IN_PROGRESS)
+  answers Json?
+  score Int?
+  startedAt DateTime @default(now())
+  submittedAt DateTime?
+  gradedAt DateTime?
+  user User @relation(fields:[userId], references:[id], onDelete:Cascade)
+  assessment Assessment @relation(fields:[assessmentId], references:[id], onDelete:Cascade)
+  @@index([userId, assessmentId, status])
+}
+model Assignment {
+  id String @id @default(cuid())
+  title String
+  instructions String
+  dueAt DateTime?
+  courseId String
+  course Course @relation(fields:[courseId], references:[id], onDelete:Cascade)
+  submissions Submission[]
+}
+model Submission {
+  id String @id @default(cuid())
+  assignmentId String
+  userId String
+  content String
+  fileUrl String?
+  status SubmissionStatus @default(SUBMITTED)
+  grade Float?
+  feedback String?
+  submittedAt DateTime @default(now())
+  gradedAt DateTime?
+  assignment Assignment @relation(fields:[assignmentId], references:[id], onDelete:Cascade)
+  user User @relation(fields:[userId], references:[id], onDelete:Cascade)
+  @@unique([assignmentId, userId])
+}
+model Certificate {
+  id String @id @default(cuid())
+  code String @unique @default(cuid())
+  userId String
+  courseId String
+  status CertificateStatus @default(ISSUED)
+  issuedAt DateTime @default(now())
+  user User @relation(fields:[userId], references:[id], onDelete:Cascade)
+  course Course @relation(fields:[courseId], references:[id], onDelete:Cascade)
+  @@unique([userId, courseId])
+}
+model Notification {
+  id String @id @default(cuid())
+  userId String
+  title String
+  body String
+  readAt DateTime?
+  createdAt DateTime @default(now())
+  user User @relation(fields:[userId], references:[id], onDelete:Cascade)
+}
+model AuditEvent {
+  id String @id @default(cuid())
+  actorId String?
+  action String
+  resourceType String
+  resourceId String?
+  metadata Json?
+  requestId String
+  createdAt DateTime @default(now())
+  @@index([resourceType, resourceId])
+}
+model KnowledgeChunk {
+  id String @id @default(cuid())
+  tenantId String
+  ownerId String
+  accessRole Role
+  sourceType String
+  sourceId String
+  content String
+  embedding Json?
+  embeddingVersion String
+  revokedAt DateTime?
+  createdAt DateTime @default(now())
+  @@index([tenantId, accessRole, revokedAt])
+}

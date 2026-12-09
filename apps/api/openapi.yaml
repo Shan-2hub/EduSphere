@@ -1,0 +1,57 @@
+openapi: 3.1.0
+info:
+  title: EduSphere LMS API
+  version: 1.0.0
+servers:
+  - url: http://localhost:4000/api/v1
+paths:
+  /health:
+    get:
+      summary: API readiness
+      responses:
+        '200': {description: Ready}
+  /auth/register:
+    post:
+      summary: Register a learner
+      responses:
+        '201': {description: Account created}
+        '409': {description: Email already registered}
+  /auth/login:
+    post:
+      summary: Authenticate
+      responses:
+        '200': {description: JWT returned}
+  /courses:
+    get:
+      summary: List published courses
+      responses:
+        '200': {description: Paginated course list}
+    post:
+      summary: Create course
+      security: [{BearerAuth: []}]
+      responses:
+        '201': {description: Course created}
+  /courses/{id}/enroll:
+    post:
+      summary: Enroll current learner
+      security: [{BearerAuth: []}]
+      responses:
+        '201': {description: Enrolled}
+  /assessments/{id}/attempts:
+    post:
+      summary: Start assessment attempt
+      security: [{BearerAuth: []}]
+      responses:
+        '201': {description: Attempt started}
+  /attempts/{id}/submit:
+    post:
+      summary: Submit and grade MCQ attempt
+      security: [{BearerAuth: []}]
+      responses:
+        '200': {description: Result}
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

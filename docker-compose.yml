@@ -1,0 +1,66 @@
+name: edusphere
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: edusphere
+      POSTGRES_PASSWORD: edusphere_dev
+      POSTGRES_DB: edusphere
+    volumes: [edusphere_pg:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U edusphere -d edusphere"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [private]
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [private]
+  api:
+    build: ./apps/api
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://edusphere:edusphere_dev@postgres:5432/edusphere?schema=public
+      REDIS_URL: redis://redis:6379
+      LEARNING_SERVICE_URL: http://learning:8000
+      WEB_ORIGIN: http://localhost:3003
+    ports: ["4003:4000"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    networks: [private]
+  learning:
+    build: ./services/learning
+    ports: ["8003:8000"]
+    networks: [private]
+  worker:
+    build: ./apps/api
+    command: ["node", "src/worker.js"]
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://edusphere:edusphere_dev@postgres:5432/edusphere?schema=public
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    networks: [private]
+  web:
+    build:
+      context: ./apps/web
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:4003/api/v1
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:4003/api/v1
+    ports: ["3003:3000"]
+    depends_on: [api]
+    networks: [private]
+volumes:
+  edusphere_pg:
+networks:
+  private:
+    driver: bridge

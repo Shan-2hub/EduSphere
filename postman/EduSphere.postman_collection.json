@@ -1,0 +1,12 @@
+{
+ "info":{"name":"EduSphere LMS API","schema":"https://schema.getpostman.com/json/collection/v2.1.0/collection.json"},
+ "variable":[{"key":"baseUrl","value":"http://localhost:4000/api/v1"},{"key":"token","value":""},{"key":"courseId","value":""}],
+ "item":[
+  {"name":"Health","request":{"method":"GET","url":"{{baseUrl}}/health"}},
+  {"name":"Register learner","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"name\":\"Learner One\",\"email\":\"learner@example.com\",\"password\":\"a-long-password-123\"}"},"url":"{{baseUrl}}/auth/register"}},
+  {"name":"Login","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"email\":\"learner@example.com\",\"password\":\"a-long-password-123\"}"},"url":"{{baseUrl}}/auth/login"}},
+  {"name":"List courses","request":{"method":"GET","url":"{{baseUrl}}/courses"}},
+  {"name":"My enrollments","request":{"method":"GET","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":"{{baseUrl}}/my/enrollments"}},
+  {"name":"Admin analytics","request":{"method":"GET","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":"{{baseUrl}}/admin/analytics"}}
+ ]
+}

@@ -1,0 +1,28 @@
+EDUSPHERE QUICK UI + API PATCH
+
+1) Extract this ZIP directly INTO your existing folder:
+   C:\Users\Shan\OneDrive\Desktop\EduSphere
+   Allow files to be overwritten.
+
+2) IMPORTANT: Keep your existing .env file. This patch does not contain or replace it.
+   Do NOT run `docker compose down -v`; that could delete the PostgreSQL volume.
+
+3) From the EduSphere folder run:
+   docker compose up --build -d api web
+
+4) Verify:
+   docker compose ps
+   Open http://localhost:3003
+
+Included:
+- Responsive redesigned Next.js frontend.
+- Browser-tab session restore after refresh.
+- Learner browse/search/filter, enrolment, learning progress, lesson completion and MCQ assessment attempt flows.
+- Admin/educator course studio with draft creation, topic creation, lesson creation, assessment creation and publish controls.
+- Staff insights dashboard and AI assistant page.
+- New authenticated author course list/detail API routes.
+- Fixed Prisma enrollment include nesting and API error diagnostics.
+- Separate host ports 3003 / 4003 / 8003 and frontend build-time API URL.
+- Docker build ignores to avoid sending local node_modules and .next output.
+
+Not represented as complete: payment, production LLM integration, real email/video integrations, full assignment grading UI, production security/compliance, and complete assessment evidence. The UI only exposes workflows wired to implemented API endpoints.

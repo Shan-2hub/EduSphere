@@ -1,0 +1,85 @@
+# EduSphere multi-service deployment on Render.
+# Set WEB_ORIGIN to the Vercel URL when prompted / after the frontend deploy.
+# The worker uses a Starter plan; verify current pricing before provisioning.
+# The Free Postgres plan is temporary (30-day expiry); choose a paid plan for persistence.
+
+services:
+  - type: keyvalue
+    name: edusphere-redis
+    plan: free
+    region: singapore
+    ipAllowList: []
+    maxmemoryPolicy: noeviction
+    persistenceMode: off
+
+  - type: web
+    name: edusphere-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: ./apps/api
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: edusphere-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          name: edusphere-redis
+          type: keyvalue
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: WEB_ORIGIN
+        sync: false
+      - key: AI_ENABLED
+        value: "true"
+      - key: AI_PROVIDER
+        value: mock
+
+  - type: worker
+    name: edusphere-worker
+    runtime: docker
+    plan: starter
+    region: singapore
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: ./apps/api
+    dockerCommand: node src/worker.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: edusphere-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          name: edusphere-redis
+          type: keyvalue
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+
+  - type: web
+    name: edusphere-learning
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./services/learning/Dockerfile
+    dockerContext: ./services/learning
+    healthCheckPath: /health
+
+databases:
+  - name: edusphere-db
+    databaseName: edusphere
+    user: edusphere
+    plan: free
+    region: singapore

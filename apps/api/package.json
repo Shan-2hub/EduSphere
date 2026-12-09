@@ -1,0 +1,6 @@
+{
+  "name":"edusphere-api","version":"1.0.0","type":"module",
+  "scripts":{"dev":"node --watch src/server.js","start":"node src/server.js","worker":"node src/worker.js","db:generate":"prisma generate","db:migrate":"prisma migrate deploy","db:dev":"prisma migrate dev","test":"node --test"},
+  "dependencies":{"@prisma/client":"^6.19.0","bcryptjs":"^2.4.3","bullmq":"^5.30.0","cors":"^2.8.5","dotenv":"^16.4.5","express":"^4.21.2","express-rate-limit":"^7.5.0","helmet":"^8.0.0","ioredis":"^5.4.2","jsonwebtoken":"^9.0.2","zod":"^3.24.1"},
+  "devDependencies":{"prisma":"^6.19.0"}
+}

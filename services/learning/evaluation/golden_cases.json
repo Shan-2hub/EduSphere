@@ -1,0 +1,5 @@
+[
+ {"id":"grade-correct","input":{"correct_answer":"A","submitted_answer":"A"},"expected":"correct"},
+ {"id":"grade-wrong","input":{"correct_answer":"A","submitted_answer":"B"},"expected":"incorrect"},
+ {"id":"analytics-at-risk","input":{"completion_percent":20,"assessment_average":40,"inactive_days":20},"expected":"at_risk"}
+]
