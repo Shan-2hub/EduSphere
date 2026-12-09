@@ -5,6 +5,7 @@ generator client {
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
+  schemas  = ["edusphere"]
 }
 
 enum Role {
@@ -13,6 +14,7 @@ enum Role {
   AUTHOR
   ASSESSOR
   ADMIN
+  @@schema("edusphere")
 }
 
 enum CourseStatus {
@@ -20,29 +22,34 @@ enum CourseStatus {
   REVIEW
   PUBLISHED
   ARCHIVED
+  @@schema("edusphere")
 }
 
 enum EnrollmentStatus {
   ACTIVE
   COMPLETED
   CANCELLED
+  @@schema("edusphere")
 }
 
 enum AttemptStatus {
   IN_PROGRESS
   SUBMITTED
   GRADED
+  @@schema("edusphere")
 }
 
 enum SubmissionStatus {
   SUBMITTED
   GRADED
   RETURNED
+  @@schema("edusphere")
 }
 
 enum CertificateStatus {
   ISSUED
   REVOKED
+  @@schema("edusphere")
 }
 model User {
   id String @id @default(cuid())
@@ -59,6 +66,7 @@ model User {
   notifications Notification[]
   certificates Certificate[]
   refreshTokens RefreshToken[]
+  @@schema("edusphere")
 }
 model RefreshToken {
   id String @id @default(cuid())
@@ -69,6 +77,7 @@ model RefreshToken {
   revokedAt DateTime?
   createdAt DateTime @default(now())
   @@index([userId, revokedAt])
+  @@schema("edusphere")
 }
 model Course {
   id String @id @default(cuid())
@@ -88,6 +97,7 @@ model Course {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   @@index([status, category])
+  @@schema("edusphere")
 }
 model CoursePrerequisite {
   id String @id @default(cuid())
@@ -96,6 +106,7 @@ model CoursePrerequisite {
   course Course @relation("CourseDependent", fields:[courseId], references:[id], onDelete:Cascade)
   prerequisite Course @relation("CoursePrereq", fields:[prerequisiteId], references:[id], onDelete:Cascade)
   @@unique([courseId, prerequisiteId])
+  @@schema("edusphere")
 }
 model Topic {
   id String @id @default(cuid())
@@ -105,6 +116,7 @@ model Topic {
   course Course @relation(fields:[courseId], references:[id], onDelete:Cascade)
   lessons Lesson[]
   @@unique([courseId, position])
+  @@schema("edusphere")
 }
 model Lesson {
   id String @id @default(cuid())
@@ -118,6 +130,7 @@ model Lesson {
   topic Topic @relation(fields:[topicId], references:[id], onDelete:Cascade)
   progress LessonProgress[]
   @@unique([topicId, position])
+  @@schema("edusphere")
 }
 model Enrollment {
   id String @id @default(cuid())
@@ -130,6 +143,7 @@ model Enrollment {
   course Course @relation(fields:[courseId], references:[id], onDelete:Cascade)
   progress LessonProgress[]
   @@unique([userId, courseId])
+  @@schema("edusphere")
 }
 model LessonProgress {
   id String @id @default(cuid())
@@ -140,6 +154,7 @@ model LessonProgress {
   enrollment Enrollment @relation(fields:[enrollmentId], references:[id], onDelete:Cascade)
   lesson Lesson @relation(fields:[lessonId], references:[id], onDelete:Cascade)
   @@unique([enrollmentId, lessonId])
+  @@schema("edusphere")
 }
 model Assessment {
   id String @id @default(cuid())
@@ -153,6 +168,7 @@ model Assessment {
   course Course @relation(fields:[courseId], references:[id], onDelete:Cascade)
   questions Question[]
   attempts Attempt[]
+  @@schema("edusphere")
 }
 model Question {
   id String @id @default(cuid())
@@ -162,6 +178,7 @@ model Question {
   points Int @default(1)
   assessmentId String
   assessment Assessment @relation(fields:[assessmentId], references:[id], onDelete:Cascade)
+  @@schema("edusphere")
 }
 model Attempt {
   id String @id @default(cuid())
@@ -176,6 +193,7 @@ model Attempt {
   user User @relation(fields:[userId], references:[id], onDelete:Cascade)
   assessment Assessment @relation(fields:[assessmentId], references:[id], onDelete:Cascade)
   @@index([userId, assessmentId, status])
+  @@schema("edusphere")
 }
 model Assignment {
   id String @id @default(cuid())
@@ -185,6 +203,7 @@ model Assignment {
   courseId String
   course Course @relation(fields:[courseId], references:[id], onDelete:Cascade)
   submissions Submission[]
+  @@schema("edusphere")
 }
 model Submission {
   id String @id @default(cuid())
@@ -200,6 +219,7 @@ model Submission {
   assignment Assignment @relation(fields:[assignmentId], references:[id], onDelete:Cascade)
   user User @relation(fields:[userId], references:[id], onDelete:Cascade)
   @@unique([assignmentId, userId])
+  @@schema("edusphere")
 }
 model Certificate {
   id String @id @default(cuid())
@@ -211,6 +231,7 @@ model Certificate {
   user User @relation(fields:[userId], references:[id], onDelete:Cascade)
   course Course @relation(fields:[courseId], references:[id], onDelete:Cascade)
   @@unique([userId, courseId])
+  @@schema("edusphere")
 }
 model Notification {
   id String @id @default(cuid())
@@ -220,6 +241,7 @@ model Notification {
   readAt DateTime?
   createdAt DateTime @default(now())
   user User @relation(fields:[userId], references:[id], onDelete:Cascade)
+  @@schema("edusphere")
 }
 model AuditEvent {
   id String @id @default(cuid())
@@ -231,6 +253,7 @@ model AuditEvent {
   requestId String
   createdAt DateTime @default(now())
   @@index([resourceType, resourceId])
+  @@schema("edusphere")
 }
 model KnowledgeChunk {
   id String @id @default(cuid())
@@ -245,4 +268,5 @@ model KnowledgeChunk {
   revokedAt DateTime?
   createdAt DateTime @default(now())
   @@index([tenantId, accessRole, revokedAt])
+  @@schema("edusphere")
 }
