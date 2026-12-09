@@ -5,5 +5,6 @@ RUN npm install
 COPY prisma ./prisma
 RUN npx prisma generate
 COPY src ./src
+RUN chmod +x src/entrypoint.sh
 EXPOSE 4000
-CMD ["sh", "-c", "node src/prepare-db.js && npx prisma migrate deploy && npm start"]
+CMD ["sh", "src/entrypoint.sh"]
